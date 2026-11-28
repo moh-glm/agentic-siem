@@ -335,6 +335,7 @@ def run_temporal_experiment():
         "selection_metric": "validation_f1",
         "validation_f1": float(best_model["metrics"]["f1_score"]),
         "evaluation": "chronological",
+        "split": "temporal",
         "feature_count": len(feature_columns),
         "feature_columns": feature_columns,
         "target_mapping": {"0": "normal", "1": "attack"},
@@ -350,6 +351,7 @@ def run_temporal_experiment():
     report = {
         "dataset": "UNSW-NB15",
         "evaluation": "chronological",
+        "split": "temporal",
         "split_ratios": {
             "training": TRAIN_RATIO,
             "validation": VALIDATION_RATIO,
