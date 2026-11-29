@@ -42,3 +42,9 @@ reports/results/*
 .idea/
 .DS_Store
 docs/reference/assignment.pdf
+# LaTeX generated files
+*.aux
+*.log
+*.out
+*.toc
+*.pdf

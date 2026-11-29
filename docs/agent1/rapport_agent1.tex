@@ -1,454 +1,606 @@
-\documentclass[12pt,a4paper]{report}
 
-% Langue et encodage
+\documentclass[10pt,a4paper]{article}
+
+% ==================== PACKAGES ====================
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
 \usepackage{lmodern}
-\usepackage{amsmath}
-
-% Mise en page et tableaux
-\usepackage[a4paper,margin=2.5cm]{geometry}
-\usepackage{array}
-\usepackage{booktabs}
-\usepackage{longtable}
-\usepackage{float}
-\usepackage{enumitem}
+\usepackage{geometry}
 \usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
 \usepackage{xcolor}
+\usepackage{enumitem}
 \usepackage{listings}
+\usepackage{fancyhdr}
 \usepackage{hyperref}
+\usepackage{titlesec}
+
+% ==================== PAGE DESIGN ====================
+\geometry{top=1.8cm,bottom=1.8cm,left=2cm,right=2cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{leftmargin=1.1cm,itemsep=2pt,topsep=3pt}
+\definecolor{navy}{RGB}{25,55,90}
+\definecolor{lightgray}{RGB}{245,245,245}
 
 \hypersetup{
     colorlinks=true,
-    linkcolor=blue!50!black,
-    urlcolor=blue!50!black,
-    pdftitle={Rapport du travail réalisé sur Agent 1},
-    pdfauthor={Projet Agentic SIEM}
+    linkcolor=navy,
+    urlcolor=navy
 }
 
-\setlength{\parskip}{0.5em}
-\setlength{\parindent}{0pt}
-\renewcommand{\arraystretch}{1.2}
+\titleformat{\section}
+{\large\bfseries\color{navy}}
+{\thesection.}{0.5em}{}
 
-\lstdefinestyle{jsonstyle}{
+\titleformat{\subsection}
+{\normalsize\bfseries\color{navy}}
+{\thesubsection}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{7pt}{4pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Agent 1 -- Agentic SIEM}
+\rhead{\small Rapport technique}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\lstset{
     basicstyle=\ttfamily\small,
-    breaklines=true,
+    backgroundcolor=\color{lightgray},
     frame=single,
-    backgroundcolor=\color{gray!8},
+    breaklines=true,
     showstringspaces=false
 }
 
 \begin{document}
 
-% Page de garde
+% ==================================================
+% PAGE 1 : COVER
+% ==================================================
 \begin{titlepage}
-    \centering
-    \vspace*{2cm}
+\thispagestyle{empty}
+\centering
 
-    {\Large Projet Agentic SIEM\par}
-    \vspace{1.5cm}
+\vspace*{0.7cm}
 
-    {\Huge\bfseries Rapport du travail réalisé sur Agent 1\par}
-    \vspace{0.5cm}
-    {\Large Détection des flux réseau avec le dataset UNSW-NB15\par}
+{\Large\textbf{RÉPUBLIQUE ALGÉRIENNE DÉMOCRATIQUE ET POPULAIRE}}\\[0.3cm]
 
-    \vspace{2cm}
-    \rule{0.8\textwidth}{0.5pt}
-    \vspace{1cm}
+{\large Ministère de l'Enseignement Supérieur et de la Recherche Scientifique}\\[0.3cm]
 
-    {\large Rapport technique expliqué avec des mots simples\par}
+{\large Université M'Hamed Bougara de Boumerdès}\\[0.2cm]
 
-    \vfill
+{\large Département Informatique}\\[1.4cm]
 
-    {\large Année universitaire 2026--2027\par}
-    \vspace{0.5cm}
+{\color{navy}\rule{\textwidth}{1.2pt}}\\[0.6cm]
+
+{\Huge\bfseries\color{navy} RAPPORT TECHNIQUE}\\[0.5cm]
+
+{\LARGE\bfseries Agent 1 : Détection des intrusions réseau}\\[0.6cm]
+
+{\color{navy}\rule{\textwidth}{1.2pt}}\\[1.2cm]
+
+\begin{minipage}{0.85\textwidth}
+\centering
+\large
+Ce rapport présente le développement d'un agent intelligent
+capable d'analyser le trafic réseau et de distinguer les
+communications normales des activités suspectes.
+\end{minipage}
+
+\vfill
+
+\begin{tabular}{rl}
+\textbf{Étudiant :} & Ghoualem Islem\\[0.3cm]
+\textbf{Projet :} & Agentic SIEM\\[0.3cm]
+\textbf{Sujet :} & Détection binaire des intrusions\\[0.3cm]
+\textbf{Année universitaire :} & 2026--2027
+\end{tabular}
+
+\vfill
+
+{\large\textbf{Année universitaire 2026--2027}}
+
 \end{titlepage}
 
-\tableofcontents
+% ==================================================
+% PAGE 2 : INTRODUCTION
+% ==================================================
 \clearpage
 
-\chapter{Introduction}
+\section{Introduction générale}
 
-Dans le projet Agentic SIEM, plusieurs agents travaillent ensemble pour analyser les événements de sécurité d'un réseau et aider à réagir lorsqu'une activité suspecte est détectée.
+Les réseaux informatiques occupent une place importante
+dans les entreprises et les organisations. Ils permettent
+l'échange de données et l'accès à différents services.
+Cependant, ils peuvent aussi être la cible de plusieurs
+activités malveillantes.
 
-Mon travail concerne \textbf{Agent 1}. Son rôle est d'analyser les flux réseau et de décider si un flux semble normal ou s'il correspond à une attaque.
+La surveillance du trafic réseau est donc essentielle
+pour identifier les comportements suspects et réduire
+les risques liés aux attaques informatiques.
 
-Agent 1 est donc la première étape de l'analyse. Il reçoit les informations d'un flux réseau, utilise un modèle de machine learning pour faire une prédiction, puis retourne le résultat dans un format commun aux autres agents.
+Un système SIEM permet de collecter et d'analyser les
+informations de sécurité afin d'aider à détecter les
+incidents. Le projet \textbf{Agentic SIEM} adopte une
+approche basée sur plusieurs agents spécialisés qui
+travaillent ensemble.
 
-L'objectif de ce travail était de construire un modèle fiable, de l'évaluer correctement, puis de préparer un modèle entraîné sur un découpage chronologique afin qu'il puisse être utilisé dans l'intégration avec les autres agents.
+\subsection{Présentation de l'Agent 1}
 
-\chapter{Rôle et fonctionnement d'Agent 1}
+Dans ce projet, l'Agent 1 est responsable de la
+classification du trafic réseau. Il utilise un modèle
+de Machine Learning pour analyser les caractéristiques
+d'un flux et lui attribuer une classe.
 
-\section{Rôle principal}
+Deux résultats sont possibles :
 
-Agent 1 réalise une classification binaire. Cela signifie qu'il doit choisir entre deux possibilités :
-
-\begin{itemize}[leftmargin=1.5cm]
-    \item \textbf{Normal :} le flux ne présente pas de comportement identifié comme une attaque.
-    \item \textbf{Attack :} le flux est classé comme une activité malveillante.
+\begin{itemize}
+    \item \textbf{Normal :} le trafic est considéré comme normal.
+    \item \textbf{Attack :} le trafic présente des caractéristiques
+    associées à une activité d'attaque.
 \end{itemize}
 
-Le modèle ne bloque pas lui-même le trafic. Il fournit une première analyse qui peut ensuite être utilisée par les autres parties du système.
+L'agent fournit une prédiction et un niveau de confiance.
+Il ne bloque pas directement le trafic. Il transmet plutôt
+son résultat au système global pour faciliter l'analyse.
 
-\section{Étapes du traitement}
+\subsection{Objectifs du travail}
 
-Le fonctionnement général est le suivant :
+Les principaux objectifs de l'Agent 1 sont :
 
-\begin{enumerate}[leftmargin=1.5cm]
-    \item Recevoir les caractéristiques d'un flux réseau.
-    \item Vérifier que les données contiennent les caractéristiques attendues.
-    \item Préparer les données dans le format utilisé pendant l'entraînement.
-    \item Faire une prédiction avec le modèle sélectionné.
-    \item Calculer le niveau de confiance à partir des probabilités fournies par le modèle.
-    \item Retourner le résultat dans le format commun du projet.
-\end{enumerate}
-
-\section{Format de réponse}
-
-Agent 1 respecte le contrat de sortie défini dans la classe de base \texttt{BaseAgent}. La réponse contient les champs suivants :
-
-\begin{itemize}[leftmargin=1.5cm]
-    \item \texttt{agent} : identifie l'agent qui a produit le résultat.
-    \item \texttt{status} : indique si le traitement a réussi ou s'il a rencontré une erreur.
-    \item \texttt{input\_id} : permet de retrouver le flux analysé.
-    \item \texttt{prediction} : contient la classe prédite, par exemple \texttt{normal} ou \texttt{attack}.
-    \item \texttt{confidence} : indique le niveau de confiance associé à la prédiction.
-    \item \texttt{evidence} : contient les informations utiles pour expliquer ou accompagner le résultat.
+\begin{itemize}
+    \item préparer et analyser les données réseau ;
+    \item entraîner plusieurs modèles de classification ;
+    \item comparer les performances des modèles ;
+    \item sélectionner le modèle le plus performant ;
+    \item produire une réponse structurée et cohérente ;
+    \item préparer l'agent pour son intégration dans Agentic SIEM.
 \end{itemize}
 
-Ce format facilite la communication avec les autres agents, car chacun peut lire les résultats de la même manière.
+Le travail porte donc à la fois sur la partie Machine
+Learning et sur la qualité du code nécessaire à son
+utilisation dans une application plus grande.
 
-\chapter{Dataset utilisé}
+% ==================================================
+% PAGE 3 : DATASET
+% ==================================================
+\clearpage
 
-\section{Présentation de UNSW-NB15}
+\section{Présentation et préparation du dataset}
 
-Pour entraîner et évaluer Agent 1, le projet utilise le dataset \textbf{UNSW-NB15}. Ce dataset contient des flux réseau normaux et des flux associés à différentes catégories d'attaques.
+\subsection{Dataset UNSW-NB15}
 
-Après la combinaison des quatre fichiers prétraités, le dataset utilisé contient :
+Le dataset utilisé pour développer l'Agent 1 est
+\textbf{UNSW-NB15}. Il contient des enregistrements
+de trafic réseau normal ainsi que des exemples de
+différentes catégories d'attaques.
 
-\begin{itemize}[leftmargin=1.5cm]
-    \item \textbf{2\,540\,047 lignes}, c'est-à-dire 2\,540\,047 flux réseau.
-    \item \textbf{49 colonnes} dans les fichiers d'origine.
-    \item \textbf{2\,218\,764 flux normaux}, soit environ 87,35\,\%.
-    \item \textbf{321\,283 flux d'attaque}, soit environ 12,65\,\%.
+La version utilisée dans ce travail contient
+\textbf{2\,540\,047 lignes} et \textbf{49 colonnes}.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Classe} & \textbf{Nombre} & \textbf{Pourcentage}\\
+\midrule
+Normal & 2\,218\,764 & 87,35\,\%\\
+Attack & 321\,283 & 12,65\,\%\\
+\midrule
+Total & 2\,540\,047 & 100\,\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On remarque que les données normales sont beaucoup
+plus nombreuses que les données d'attaque. Cette
+différence doit être prise en compte pendant
+l'entraînement du modèle.
+
+\subsection{Sélection des caractéristiques}
+
+Toutes les colonnes ne sont pas utiles pour la
+classification. Certaines contiennent directement
+la réponse attendue, tandis que d'autres peuvent
+introduire des informations non souhaitées.
+
+Les colonnes suivantes sont retirées :
+
+\begin{itemize}
+    \item \texttt{Label} et \texttt{attack\_cat} ;
+    \item \texttt{srcip} et \texttt{dstip} ;
+    \item \texttt{Stime} et \texttt{Ltime}.
 \end{itemize}
 
-Le dataset contient donc beaucoup plus de flux normaux que de flux d'attaque. Ce déséquilibre est important : un modèle qui prédit presque toujours ``normal'' pourrait obtenir une bonne précision globale tout en ratant beaucoup d'attaques.
+Après cette opération, le modèle utilise
+\textbf{43 caractéristiques} : 40 numériques et
+3 catégorielles (\texttt{proto}, \texttt{state}
+et \texttt{service}).
 
-\section{Choix des caractéristiques}
+\subsection{Nettoyage des données}
 
-Certaines colonnes ne sont pas utilisées comme caractéristiques d'entrée du modèle. Les colonnes retirées sont :
+Une étape de préparation est nécessaire avant
+l'entraînement. Elle comprend le traitement des
+valeurs incorrectes, la conversion des valeurs
+numériques invalides en valeurs manquantes et
+la normalisation de l'écriture des catégories
+textuelles en minuscules.
 
-\begin{itemize}[leftmargin=1.5cm]
-    \item \texttt{Label} : contient la réponse attendue.
-    \item \texttt{attack\_cat} : indique la catégorie de l'attaque.
-    \item \texttt{srcip} et \texttt{dstip} : adresses IP source et destination.
-    \item \texttt{Stime} et \texttt{Ltime} : informations de temps utilisées pour organiser l'évaluation chronologique.
+Les valeurs manquantes sont ensuite traitées
+par le pipeline de prétraitement. Cette étape
+permet de fournir aux modèles des données plus
+cohérentes.
+
+% ==================================================
+% PAGE 4 : DATA ANALYSIS AND SPLIT
+% ==================================================
+\clearpage
+
+\section{Analyse des données et découpage}
+
+\subsection{Analyse des doublons}
+
+L'analyse du dataset a montré la présence d'un
+nombre important de lignes répétées.
+
+Sur les 2\,540\,047 lignes, 2\,059\,417 sont
+uniques au niveau des lignes complètes et
+480\,630 sont des doublons exacts.
+
+Une analyse supplémentaire a été réalisée sur
+les caractéristiques utilisées par le modèle.
+Elle a identifié 507\,573 répétitions de
+caractéristiques. Aucun groupe présentant
+les mêmes caractéristiques avec des étiquettes
+contradictoires n'a été détecté.
+
+Cette analyse aide à comprendre la structure
+des données et à choisir une méthode de
+séparation adaptée.
+
+\subsection{Découpage chronologique}
+
+Les données ont été séparées selon leur ordre
+temporel en trois ensembles :
+
+\begin{itemize}
+    \item \textbf{Entraînement :} pour apprendre les relations
+    entre les caractéristiques et les classes.
+    \item \textbf{Validation :} pour comparer les modèles
+    et choisir le meilleur.
+    \item \textbf{Test :} pour mesurer les performances finales.
 \end{itemize}
 
-Après cette sélection, Agent 1 utilise \textbf{43 caractéristiques} :
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Ensemble} & \textbf{Lignes} & \textbf{Attaques}\\
+\midrule
+Entraînement & 1\,591\,733 & 7,32\,\%\\
+Validation & 482\,230 & 23,60\,\%\\
+Test & 466\,084 & 19,51\,\%\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\begin{itemize}[leftmargin=1.5cm]
-    \item 40 caractéristiques numériques ;
-    \item 3 caractéristiques catégorielles : \texttt{proto}, \texttt{state} et \texttt{service}.
-\end{itemize}
+Les enregistrements ayant le même instant sont
+conservés dans le même ensemble.
 
-L'idée est de donner au modèle les informations décrivant le flux, sans lui donner directement la réponse à trouver.
+\subsection{Intérêt de cette méthode}
 
-\section{Nettoyage des données}
+Le découpage chronologique permet de respecter
+l'ordre du temps. Le modèle apprend d'abord à
+partir des données anciennes, puis il est évalué
+sur des données plus récentes.
 
-Avant l'entraînement, plusieurs vérifications et corrections ont été réalisées :
+Cette méthode est intéressante pour un système
+de détection, car dans une situation réelle,
+le modèle doit analyser de nouveaux flux après
+avoir été entraîné sur des données précédentes.
 
-\begin{itemize}[leftmargin=1.5cm]
-    \item Les valeurs invalides dans les ports ont été converties en valeurs manquantes.
-    \item Les valeurs catégorielles ont été mises en minuscules pour éviter de traiter différemment des écritures qui représentent la même valeur.
-    \item Les données ont été préparées pour que les modèles puissent les utiliser.
-    \item Les doublons ont été étudiés afin de mieux comprendre la répétition des flux.
-\end{itemize}
+% ==================================================
+% PAGE 5 : MODELS
+% ==================================================
+\clearpage
 
-L'analyse des doublons a trouvé environ 480\,630 lignes identiques en double par rapport aux lignes uniques exactes. Une autre vérification a trouvé 507\,573 doublons sur les caractéristiques utilisées par le modèle. Aucun groupe de caractéristiques identiques avec des étiquettes contradictoires n'a été trouvé dans cette analyse.
+\section{Entraînement et sélection du modèle}
 
-Cette étape permet de mieux connaître les données avant de faire confiance aux résultats du modèle.
-
-\chapter{Préparation et entraînement des modèles}
-
-\section{Modèles testés}
-
-Deux modèles de classification ont été comparés.
+Deux algorithmes ont été étudiés pour réaliser
+la classification : Gaussian Naive Bayes et
+Logistic Regression.
 
 \subsection{Gaussian Naive Bayes}
 
-Gaussian Naive Bayes est un modèle simple et rapide. Il estime la probabilité de chaque classe à partir des caractéristiques du flux.
+Gaussian Naive Bayes est un algorithme
+probabiliste qui utilise les caractéristiques
+des données pour estimer la classe la plus
+probable.
 
-Son principal avantage est sa simplicité et sa rapidité. En revanche, il peut être moins performant lorsque les relations entre les caractéristiques sont complexes.
+Il est simple et rapide à entraîner. Il constitue
+une première solution intéressante pour comparer
+les résultats avec d'autres algorithmes.
+
+Cependant, il repose sur une hypothèse
+d'indépendance entre les caractéristiques,
+qui n'est pas toujours adaptée aux données
+réseau.
 
 \subsection{Logistic Regression}
 
-La régression logistique est un modèle de classification qui estime la probabilité qu'un flux appartienne à une classe.
+Logistic Regression est un algorithme de
+classification qui estime la probabilité
+d'appartenance à une classe.
 
-Dans notre expérience, le modèle a été configuré avec une pondération des classes (\texttt{class\_weight='balanced'}). Cette option donne davantage d'importance à la classe moins représentée pendant l'apprentissage. Elle aide le modèle à ne pas ignorer les attaques simplement parce qu'elles sont moins nombreuses.
+Dans notre expérience, plusieurs paramètres
+ont été utilisés :
 
-\section{Sélection du meilleur modèle}
-
-Les deux modèles ont été entraînés puis comparés sur les données de validation. Le critère utilisé pour choisir le modèle final est le \textbf{F1-score de validation}.
-
-Le F1-score combine la précision et le rappel. Il est utile lorsque les classes sont déséquilibrées et que l'on veut éviter de regarder uniquement l'accuracy.
-
-Le modèle sélectionné est celui qui obtient le meilleur F1-score sur la validation. Dans l'expérience chronologique, c'est la \textbf{Logistic Regression} qui a été retenue.
-
-\chapter{Évaluation chronologique}
-
-\section{Pourquoi utiliser un découpage chronologique ?}
-
-Un découpage aléatoire mélange les données de différentes périodes entre l'entraînement, la validation et le test. Dans certains cas, cela peut donner une estimation trop optimiste des performances.
-
-Pour se rapprocher davantage d'une situation réelle, une deuxième évaluation a été réalisée en respectant l'ordre du temps :
-
-\begin{itemize}[leftmargin=1.5cm]
-    \item les données les plus anciennes servent à l'entraînement ;
-    \item la période suivante sert à la validation ;
-    \item la période la plus récente sert au test final.
+\begin{itemize}
+    \item \texttt{class\_weight='balanced'} pour prendre
+    en compte le déséquilibre entre les classes ;
+    \item \texttt{max\_iter=1000} pour permettre
+    suffisamment d'itérations ;
+    \item \texttt{random\_state=42} pour faciliter
+    la reproductibilité de l'expérience.
 \end{itemize}
 
-Les lignes ayant le même timestamp sont gardées ensemble afin d'éviter de répartir un même instant entre plusieurs ensembles.
+\subsection{Comparaison des modèles}
 
-\section{Taille des ensembles}
+Les modèles ont été comparés sur l'ensemble
+de validation avec la métrique F1-score.
 
-Le découpage chronologique du dataset complet a donné les résultats suivants :
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Modèle} & \textbf{F1-score} & \textbf{Décision}\\
+\midrule
+Gaussian Naive Bayes & 0,6617 & Non retenu\\
+Logistic Regression & 0,9649 & Retenu\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\begin{table}[H]
-    \centering
-    \begin{tabular}{lrrr}
-        \toprule
-        \textbf{Ensemble} & \textbf{Nombre de flux} & \textbf{Flux d'attaque} & \textbf{Taux d'attaque} \\
-        \midrule
-        Entraînement & 1\,591\,733 & 116\,542 & 7,32\,\% \\
-        Validation & 482\,230 & 113\,828 & 23,60\,\% \\
-        Test & 466\,084 & 90\,913 & 19,51\,\% \\
-        \bottomrule
-    \end{tabular}
-    \caption{Répartition des données dans l'expérience chronologique.}
-\end{table}
+Logistic Regression obtient le meilleur résultat
+avec un F1-score de 0,9649. Il est donc choisi
+comme modèle final de l'Agent 1.
 
-On remarque que la proportion d'attaques change entre les périodes. C'est une information importante : le comportement du réseau et la fréquence des attaques ne sont pas forcément constants dans le temps.
+La sélection est réalisée à partir des résultats
+de validation. L'ensemble de test reste séparé
+afin de mesurer les performances finales sans
+participer au choix du modèle.
 
-\section{Résultats sur la validation}
+% ==================================================
+% PAGE 6 : RESULTS
+% ==================================================
+\clearpage
 
-Le F1-score obtenu sur la validation est :
+\section{Évaluation et résultats}
 
-\begin{table}[H]
-    \centering
-    \begin{tabular}{lr}
-        \toprule
-        \textbf{Modèle} & \textbf{F1-score de validation} \\
-        \midrule
-        Gaussian Naive Bayes & 0,6617 \\
-        Logistic Regression & 0,9649 \\
-        \bottomrule
-    \end{tabular}
-    \caption{Comparaison des modèles sur la validation chronologique.}
-\end{table}
+\subsection{Résultats sur l'ensemble de test}
 
-La Logistic Regression obtient le meilleur résultat. Elle est donc sélectionnée pour l'évaluation finale et pour le checkpoint chronologique d'Agent 1.
+Le modèle sélectionné a été évalué sur
+466\,084 enregistrements de test.
 
-\section{Résultats sur le test}
+Les principales mesures obtenues sont présentées
+dans le tableau suivant :
 
-Le modèle sélectionné a ensuite été évalué sur l'ensemble de test, qui n'a pas servi à choisir le modèle.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+\textbf{Métrique} & \textbf{Résultat}\\
+\midrule
+Accuracy & 98,09\,\%\\
+Precision & 91,14\,\%\\
+Recall & 99,93\,\%\\
+F1-score & 95,33\,\%\\
+Specificity & 97,65\,\%\\
+Balanced Accuracy & 98,79\,\%\\
+ROC AUC & 0,9988\\
+Average Precision & 0,9940\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\begin{table}[H]
-    \centering
-    \begin{tabular}{lr}
-        \toprule
-        \textbf{Mesure} & \textbf{Résultat} \\
-        \midrule
-        Accuracy & 98,09\,\% \\
-        Precision & 91,14\,\% \\
-        Recall & 99,93\,\% \\
-        F1-score & 95,33\,\% \\
-        Specificity & 97,65\,\% \\
-        Balanced accuracy & 98,79\,\% \\
-        ROC AUC & 0,9988 \\
-        Average precision & 0,9940 \\
-        \bottomrule
-    \end{tabular}
-    \caption{Performances de la Logistic Regression sur le test chronologique.}
-\end{table}
+Ces résultats montrent que le modèle obtient
+de bonnes performances sur les données de test.
+Le rappel est particulièrement élevé : le modèle
+reconnaît presque toutes les attaques présentes
+dans cet ensemble.
 
-\section{Comprendre les mesures}
+\subsection{Matrice de confusion}
 
-Ces mesures peuvent être expliquées simplement :
+La matrice de confusion présente les résultats
+de classification plus en détail.
 
-\begin{itemize}[leftmargin=1.5cm]
-    \item \textbf{Accuracy :} proportion totale de prédictions correctes.
-    \item \textbf{Precision :} parmi les flux annoncés comme des attaques, proportion qui sont réellement des attaques.
-    \item \textbf{Recall :} parmi toutes les attaques présentes, proportion détectée par le modèle.
-    \item \textbf{F1-score :} mesure qui combine precision et recall.
-    \item \textbf{Specificity :} capacité à reconnaître correctement les flux normaux.
-    \item \textbf{ROC AUC :} mesure la capacité générale du modèle à séparer les deux classes.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & \textbf{Prédit normal} & \textbf{Prédit attaque}\\
+\midrule
+Réel normal & 366\,343 & 8\,828\\
+Réel attaque & 68 & 90\,845\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Interprétation}
+
+Les résultats représentent quatre situations :
+
+\begin{itemize}
+    \item \textbf{Vrais négatifs :} 366\,343 flux normaux
+    correctement reconnus.
+    \item \textbf{Faux positifs :} 8\,828 flux normaux
+    classés comme attaques.
+    \item \textbf{Faux négatifs :} 68 attaques classées
+    comme normales.
+    \item \textbf{Vrais positifs :} 90\,845 attaques
+    correctement détectées.
 \end{itemize}
 
-Le recall de 99,93\,\% signifie que le modèle a détecté presque toutes les attaques du test. La precision de 91,14\,\% montre cependant que certaines prédictions d'attaque sont des fausses alertes. Dans un système de sécurité, il faut trouver un équilibre entre le fait de ne pas rater les attaques et le fait de ne pas produire trop d'alertes inutiles.
+Le nombre de faux négatifs est faible. Cependant,
+les faux positifs restent un point à améliorer,
+car ils peuvent produire des alertes inutiles
+pour les analystes de sécurité.
 
-\section{Matrice de confusion}
+% ==================================================
+% PAGE 7 : SOFTWARE AND INTEGRATION
+% ==================================================
+\clearpage
 
-La matrice de confusion obtenue est :
+\section{Développement logiciel et intégration}
 
-\[
-\begin{bmatrix}
-366343 & 8828 \\
-68 & 90845
-\end{bmatrix}
-\]
+\subsection{Structure de l'Agent 1}
 
-Les lignes représentent les classes réelles et les colonnes les classes prédites, dans l'ordre \texttt{normal}, puis \texttt{attack}.
+L'Agent 1 est développé à partir de la classe
+commune \texttt{BaseAgent}. Cette structure
+permet de garder une organisation similaire
+entre les différents agents du projet.
 
-\begin{table}[H]
-    \centering
-    \begin{tabular}{lrr}
-        \toprule
-        & \textbf{Prédit normal} & \textbf{Prédit attack} \\
-        \midrule
-        Réel normal & 366\,343 & 8\,828 \\
-        Réel attack & 68 & 90\,845 \\
-        \bottomrule
-    \end{tabular}
-    \caption{Matrice de confusion sur le test chronologique.}
-\end{table}
+L'agent reçoit les caractéristiques d'un flux
+réseau, prépare les données nécessaires et
+utilise le modèle sauvegardé pour produire
+une prédiction.
 
-Cela signifie que :
+L'entrée peut être fournie sous forme de
+dictionnaire ou de DataFrame contenant une
+seule ligne.
 
-\begin{itemize}[leftmargin=1.5cm]
-    \item 366\,343 flux normaux ont été correctement classés comme normaux.
-    \item 8\,828 flux normaux ont été signalés à tort comme des attaques.
-    \item 68 attaques n'ont pas été détectées.
-    \item 90\,845 attaques ont été correctement détectées.
-\end{itemize}
+\subsection{Format de sortie}
 
-Le nombre de fausses alertes reste un point à surveiller. Le nombre d'attaques manquées est faible sur ce test, ce qui explique le recall très élevé.
+Pour faciliter la communication avec les autres
+composants, l'Agent 1 respecte un format de
+réponse commun :
 
-\chapter{Sauvegarde et intégration du modèle}
-
-\section{Sauvegarde du checkpoint chronologique}
-
-Après l'évaluation, le meilleur modèle est sauvegardé pour pouvoir être réutilisé sans refaire tout l'entraînement.
-
-Les fichiers sont placés dans le dossier :
-
-\begin{lstlisting}[style=jsonstyle]
-reports/results/agent1/temporal/models/
+\begin{lstlisting}
+{
+  "agent": "agent1",
+  "status": "success",
+  "input_id": "flow_id",
+  "prediction": "normal",
+  "confidence": 0.95,
+  "evidence": {}
+}
 \end{lstlisting}
 
-Ce dossier contient deux fichiers importants :
+Les champs ont les fonctions suivantes :
 
-\begin{itemize}[leftmargin=1.5cm]
-    \item \texttt{best\_model.pkl} : contient le modèle entraîné et sélectionné.
-    \item \texttt{metadata.json} : contient les informations nécessaires pour vérifier et charger le modèle.
+\begin{itemize}
+    \item \texttt{agent} : identifie l'agent ;
+    \item \texttt{status} : indique le résultat du traitement ;
+    \item \texttt{input\_id} : identifie le flux analysé ;
+    \item \texttt{prediction} : contient la classe prédite ;
+    \item \texttt{confidence} : représente le score associé ;
+    \item \texttt{evidence} : contient les informations utiles
+    disponibles pour accompagner le résultat.
 \end{itemize}
 
-Le fichier de métadonnées indique notamment le dataset utilisé, le nom du modèle, le nombre et le nom des caractéristiques, le F1-score de validation et la correspondance entre les classes et leurs noms.
+\subsection{Validation des métadonnées}
 
-Il contient aussi les champs suivants :
+Le modèle sauvegardé est accompagné d'un fichier
+de métadonnées. Avant son utilisation, l'agent
+vérifie plusieurs éléments :
 
-\begin{lstlisting}[style=jsonstyle]
-"evaluation": "chronological",
-"split": "temporal"
-\end{lstlisting}
-
-Le champ \texttt{split} permet d'identifier clairement le type de découpage utilisé. Il est important pour éviter de confondre ce checkpoint avec un modèle entraîné avec un autre découpage.
-
-\section{Vérification du chargement}
-
-Le checkpoint a été chargé en utilisant directement la classe \texttt{Agent1}, avec le dossier du modèle chronologique comme répertoire de modèles.
-
-La commande de vérification utilisée était :
-
-\begin{lstlisting}[style=jsonstyle]
-python -c 'from src.agents.agent1.agent import Agent1; a=Agent1(models_dir="reports/results/agent1/temporal/models"); print("Agent1 loaded successfully"); print("Selected model:", a.best_model_name)'
-\end{lstlisting}
-
-Le résultat obtenu était :
-
-\begin{lstlisting}[style=jsonstyle]
-Agent1 loaded successfully
-Selected model: Logistic Regression
-\end{lstlisting}
-
-Cela confirme que le fichier du modèle et ses métadonnées sont acceptés par la classe Agent 1.
-
-\section{Validation des métadonnées}
-
-Le chargement du modèle ne doit pas dépendre uniquement de l'existence du fichier \texttt{.pkl}. Agent 1 vérifie aussi plusieurs informations dans les métadonnées :
-
-\begin{itemize}[leftmargin=1.5cm]
-    \item le dataset doit être \texttt{UNSW-NB15} ;
-    \item le fichier du modèle doit avoir le nom attendu ;
-    \item la métrique de sélection doit être \texttt{validation\_f1} ;
-    \item le nombre de caractéristiques doit correspondre à la liste des caractéristiques ;
-    \item le F1-score de validation doit être un nombre valide compris entre 0 et 1 ;
-    \item les caractéristiques doivent correspondre à celles attendues par Agent 1 ;
-    \item la correspondance des classes doit être \texttt{0 = normal} et \texttt{1 = attack}.
+\begin{itemize}
+    \item le nom du dataset ;
+    \item le nom du fichier du modèle ;
+    \item la métrique utilisée pour sélectionner le modèle ;
+    \item le nombre de caractéristiques attendues ;
+    \item la validité du score F1 ;
+    \item la présence des classes et des méthodes de prédiction.
 \end{itemize}
 
-Ces vérifications permettent de détecter certaines erreurs de configuration avant de lancer une prédiction.
+Ces vérifications permettent de détecter les
+fichiers incorrects ou incompatibles avant
+l'exécution de la prédiction.
 
-\section{Publication sur GitHub}
+\subsection{Tests automatisés}
 
-Le code de sauvegarde du checkpoint et les deux fichiers du modèle ont été publiés sur la branche \texttt{main} du dépôt GitHub du projet.
+Des tests ont été réalisés pour vérifier le
+fonctionnement de l'agent, le format de sortie,
+les entrées invalides et les métadonnées.
 
-Les commits importants pour cette partie sont :
+Ces tests facilitent la maintenance du code
+et permettent de détecter les erreurs après
+une modification.
 
-\begin{itemize}[leftmargin=1.5cm]
-    \item \texttt{4cb12af} : ajout de la sauvegarde du checkpoint chronologique ;
-    \item \texttt{c61d2f4} : publication du checkpoint et des métadonnées pour l'intégration.
+% ==================================================
+% PAGE 8 : LIMITS AND CONCLUSION
+% ==================================================
+\clearpage
+
+\section{Limites, améliorations et conclusion}
+
+\subsection{Limites du système}
+
+Les résultats obtenus sont encourageants, mais
+certaines limites doivent être prises en compte.
+
+Premièrement, le modèle a été entraîné et testé
+sur le dataset UNSW-NB15. Ses performances ne
+garantissent donc pas les mêmes résultats sur
+tous les réseaux réels.
+
+Deuxièmement, le modèle ne garantit pas la
+détection de toutes les nouvelles attaques.
+Il ne remplace pas non plus l'analyse d'un
+spécialiste en cybersécurité.
+
+Enfin, le score de confiance représente une
+information associée à la prédiction. Il ne
+doit pas être considéré comme une certitude.
+
+\subsection{Améliorations possibles}
+
+Plusieurs améliorations peuvent être envisagées
+pour faire évoluer l'Agent 1 :
+
+\begin{itemize}
+    \item tester le modèle sur d'autres datasets ;
+    \item analyser les faux positifs pour réduire
+    les alertes inutiles ;
+    \item évaluer régulièrement les performances ;
+    \item ajouter des méthodes pour expliquer
+    les décisions du modèle ;
+    \item réaliser davantage de tests d'intégration
+    avec les autres agents ;
+    \item étudier le comportement du modèle sur
+    des données réseau réelles.
 \end{itemize}
 
-Le fichier \texttt{best\_model.pkl} et le fichier \texttt{metadata.json} sont donc disponibles dans le dépôt, au chemin indiqué précédemment.
+\subsection{Conclusion générale}
 
-\section{Lien avec les autres agents}
+Dans ce travail, nous avons développé l'Agent 1
+du projet Agentic SIEM. Son rôle est de classifier
+le trafic réseau en deux catégories : normal
+et attaque.
 
-Agent 1 fournit une première classification des flux réseau. Ce résultat peut ensuite être utilisé par les autres agents du projet.
+Après la préparation du dataset UNSW-NB15,
+deux algorithmes ont été comparés. Logistic
+Regression a été sélectionné grâce à son meilleur
+F1-score sur l'ensemble de validation.
 
-Pour que l'évaluation de plusieurs agents soit cohérente, il faut faire attention à utiliser des données préparées et découpées de manière compatible. En particulier, le checkpoint chronologique d'Agent 1 doit être comparé avec des checkpoints des autres agents utilisant le même principe de découpage temporel.
+L'évaluation chronologique a donné un F1-score
+de \textbf{95,33\,\%} sur l'ensemble de test.
+L'agent possède également un format de sortie
+commun, une validation des métadonnées et des
+tests automatisés.
 
-La publication du checkpoint rend le modèle disponible pour le travail d'intégration. Elle ne signifie pas, à elle seule, que l'intégration complète des trois agents est déjà terminée.
+Ce travail constitue une base pour la détection
+binaire du trafic réseau dans Agentic SIEM.
+Des évaluations supplémentaires restent
+nécessaires avant une utilisation dans un
+environnement opérationnel.
 
-\chapter{Bilan et limites}
+\vfill
 
-\section{Travail réalisé}
-
-Le travail effectué sur Agent 1 peut être résumé ainsi :
-
-\begin{enumerate}[leftmargin=1.5cm]
-    \item Étude et préparation du dataset UNSW-NB15.
-    \item Sélection des caractéristiques utiles pour la classification.
-    \item Nettoyage et vérification des données.
-    \item Entraînement et comparaison de Gaussian Naive Bayes et Logistic Regression.
-    \item Sélection du modèle avec le F1-score de validation.
-    \item Réalisation d'une évaluation chronologique sur le dataset complet.
-    \item Sauvegarde du meilleur modèle et de ses métadonnées.
-    \item Vérification du chargement du checkpoint avec la classe Agent 1.
-    \item Publication du code et des fichiers nécessaires sur GitHub.
-\end{enumerate}
-
-\section{Points à garder en tête}
-
-Les résultats obtenus sont encourageants, mais ils doivent être interprétés avec prudence.
-
-Premièrement, le dataset utilisé ne représente pas forcément tous les réseaux réels. Les performances mesurées sur UNSW-NB15 ne garantissent donc pas exactement les mêmes résultats dans un autre environnement.
-
-Deuxièmement, le taux d'attaques change entre les périodes d'entraînement, de validation et de test. Ce changement montre que les données évoluent avec le temps et qu'il faut continuer à tester le modèle sur des périodes différentes.
-
-Enfin, le nombre de fausses alertes sur le test montre qu'une prédiction d'attaque doit être interprétée dans son contexte. Agent 1 fournit un résultat de classification ; il ne remplace pas à lui seul l'analyse complète d'un incident.
-
-\chapter{Conclusion}
-
-Le travail réalisé sur Agent 1 a permis de construire un modèle de détection binaire à partir du dataset UNSW-NB15, de comparer deux algorithmes et de retenir la Logistic Regression pour l'expérience chronologique.
-
-Sur le test chronologique, le modèle a obtenu un F1-score de 95,33\,\% et un recall de 99,93\,\%. Il a détecté 90\,845 attaques sur 90\,913, avec 8\,828 fausses alertes sur les flux normaux.
-
-Le modèle chronologique a ensuite été sauvegardé dans un checkpoint accompagné de ses métadonnées. Son chargement a été vérifié avec la classe Agent 1, puis les fichiers ont été publiés sur GitHub afin de faciliter leur utilisation dans la suite du projet.
-
-Agent 1 dispose ainsi d'un modèle prêt à être utilisé comme première étape de détection dans le système Agentic SIEM. La suite du travail consiste à vérifier son fonctionnement avec les autres agents sur un protocole d'évaluation commun.
+\begin{center}
+\textit{Fin du rapport}
+\end{center}
 
 \end{document}
