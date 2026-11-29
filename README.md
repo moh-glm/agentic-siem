@@ -174,3 +174,10 @@ Agent 3 is compared against Agent 1 alone, Agent 2 alone, an always-`MONITOR` ba
 - Documentation: `docs/agent3_policy.md` and `docs/agent3_evaluation.md`.
 - Tests: 82 unit tests for Agent 3 and the coordinator.
 
+
+- `src/agents/agent3/`: policy, features, decision tree, agent, export, and evaluation.
+- `src/orchestration/coordinator.py`: runs the three agents on each flow and reports processing time.
+- `notebooks/agent3_kaggle.ipynb`: end-to-end pipeline on Kaggle.
+- Documentation: `docs/agent3_policy.md` and `docs/agent3_evaluation.md`.
+- Tests: 82 unit tests for Agent 3 and the coordinator.
+
