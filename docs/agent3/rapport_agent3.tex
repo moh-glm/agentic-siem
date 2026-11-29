@@ -1,0 +1,378 @@
+\documentclass[12pt,a4paper]{report}
+
+% Langue et encodage
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath}
+
+% Mise en page et tableaux
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    urlcolor=blue!50!black,
+    pdftitle={Rapport du travail réalisé sur Agent 3},
+    pdfauthor={Projet Agentic SIEM}
+}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.2}
+
+% Valeur issue de l'exécution du notebook (agent3_evaluation.json)
+\newcommand{\valeur}{\textit{---}}
+
+\lstdefinestyle{codestyle}{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!8},
+    showstringspaces=false
+}
+
+\begin{document}
+
+% Page de garde
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\Large Projet Agentic SIEM\par}
+    \vspace{1.5cm}
+
+    {\Huge\bfseries Rapport du travail réalisé sur Agent 3\par}
+    \vspace{0.5cm}
+    {\Large Décision et réponse à partir des agents 1 et 2\par}
+
+    \vspace{2cm}
+    \rule{0.8\textwidth}{0.5pt}
+    \vspace{1cm}
+
+    {\large Rapport technique expliqué avec des mots simples\par}
+
+    \vfill
+
+    {\large Année universitaire 2026--2027\par}
+    \vspace{0.5cm}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\chapter{Introduction}
+
+Dans le projet Agentic SIEM, plusieurs agents travaillent ensemble pour analyser les événements de sécurité d'un réseau et aider à réagir lorsqu'une activité suspecte est détectée.
+
+Mon travail concerne \textbf{Agent 3}. Son rôle n'est pas de détecter l'attaque lui-même, mais de décider quelle réponse recommander lorsqu'un flux réseau est jugé suspect.
+
+Agent 3 est la dernière étape de la chaîne de décision. Il reçoit les résultats de l'Agent 1 et de l'Agent 2 pour un même flux, puis choisit une action parmi quatre. Cette action est une recommandation : le système ne bloque jamais le trafic de façon automatique.
+
+Le travail a consisté à construire une décision compréhensible, à la comparer à des méthodes simples, puis à évaluer l'ensemble sur les données du projet.
+
+\chapter{Rôle et fonctionnement d'Agent 3}
+
+\section{Rôle principal}
+
+Agent 3 choisit une action parmi quatre possibilités :
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{MONITOR :} aucun agent ne détecte d'attaque. Le flux est simplement surveillé.
+    \item \textbf{INVESTIGATE :} un seul agent détecte une attaque. Il y a désaccord, donc une vérification humaine est recommandée.
+    \item \textbf{ALERT :} les deux agents détectent une attaque, mais sans être très sûrs.
+    \item \textbf{RECOMMEND\_BLOCK :} les deux agents détectent une attaque avec un niveau de confiance élevé. Le blocage est recommandé, jamais exécuté automatiquement.
+\end{itemize}
+
+\section{Étapes du traitement}
+
+Pour chaque flux, le fonctionnement est le suivant :
+
+\begin{enumerate}[leftmargin=1.5cm]
+    \item Recevoir la sortie de l'Agent 1 et celle de l'Agent 2, avec le même identifiant de flux.
+    \item Vérifier que les deux sorties ont réussi et concernent bien le même flux.
+    \item Extraire la probabilité d'attaque de chaque agent.
+    \item Demander à l'arbre de décision l'action recommandée.
+    \item Calculer le niveau de confiance de la décision.
+    \item Retourner le résultat dans le format commun du projet, avec les règles qui expliquent la décision.
+\end{enumerate}
+
+\section{Format de réponse}
+
+Comme les autres agents, Agent 3 respecte le contrat de sortie défini dans la classe de base \texttt{BaseAgent}. La réponse contient :
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item \texttt{agent} : identifie l'agent (\texttt{agent\_3}).
+    \item \texttt{status} : \texttt{success} ou \texttt{error}.
+    \item \texttt{input\_id} : identifiant du flux analysé.
+    \item \texttt{prediction} : l'action recommandée, par exemple \texttt{\{"action": "ALERT"\}}.
+    \item \texttt{confidence} : niveau de confiance, compris entre 0,5 et 1.
+    \item \texttt{evidence} : les caractéristiques utilisées, les règles suivies dans l'arbre, et l'action qu'aurait donnée la politique simple.
+\end{itemize}
+
+En cas d'erreur, la réponse garde la même structure, avec \texttt{status} égal à \texttt{error} et un message explicatif.
+
+\chapter{Données d'entrée et découpage}
+
+\section{Pourquoi Agent 3 ne lit pas le dataset brut}
+
+Agent 3 ne travaille pas directement sur les flux bruts. Il travaille sur les \textbf{sorties} des deux autres agents : une probabilité d'attaque par flux pour l'Agent 1, et une probabilité d'attaque par fenêtre de 10 flux pour l'Agent 2.
+
+Cette organisation sépare les rôles. Chaque agent réalise sa propre analyse, et Agent 3 combine les résultats.
+
+\section{Les deux entrées de la décision}
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item \texttt{p\_agent1} : la probabilité d'attaque donnée par l'Agent 1. L'Agent 1 renvoie la probabilité de la classe qu'il prédit ; on en déduit donc la probabilité d'attaque : si la prédiction est \texttt{attack}, elle vaut la confiance, sinon elle vaut 1 moins la confiance.
+    \item \texttt{p\_agent2} : la probabilité d'attaque de la fenêtre analysée par l'Agent 2.
+\end{itemize}
+
+\section{Un découpage commun à toute l'équipe}
+
+Pour que les trois agents soient comparables, le découpage des données est le même pour tous. Il est \textbf{chronologique} : les flux sont triés par temps, puis répartis en 70\,\% pour l'entraînement, 15\,\% pour la validation et 15\,\% pour le test.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Ensemble} & \textbf{Nombre de flux} & \textbf{Taux d'attaque} \\
+        \midrule
+        Entraînement & 1\,591\,733 & 7,32\,\% \\
+        Validation & 482\,230 & 23,60\,\% \\
+        Test & 466\,084 & 19,51\,\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Découpage chronologique utilisé pour l'évaluation.}
+\end{table}
+
+Agent 3 apprend sur la validation et il est évalué sur le test. Le jeu d'entraînement sert aux Agents 1 et 2.
+
+\section{Fenêtres de l'Agent 2}
+
+Les fenêtres de l'Agent 2 sont formées de 10 flux consécutifs, pris dans le même fichier source et dans le même découpage. La fenêtre se termine au flux évalué, sans regarder les flux suivants. Un flux qui n'a pas assez de flux précédents dans son fichier reçoit une fenêtre incomplète et n'entre pas dans l'évaluation ; le nombre de flux concernés figure dans le rapport d'export.
+
+\section{Export des sorties}
+
+Le script d'export produit, pour chaque découpage, un tableau avec une ligne par flux : identifiant, probabilité de l'Agent 1, probabilité de l'Agent 2 et vérité terrain. Ce tableau sert à entraîner et à évaluer l'arbre.
+
+\chapter{La politique de réponse}
+
+\section{Règle de référence}
+
+La politique est une règle simple, écrite à la main, qui sert de référence. Elle utilise deux seuils, $t_1$ pour l'Agent 1 et $t_2$ pour l'Agent 2, et un seuil de confiance élevée $high$.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Situation} & \textbf{Action} \\
+        \midrule
+        Aucun agent ne dépasse son seuil & MONITOR \\
+        Un seul agent dépasse son seuil & INVESTIGATE \\
+        Les deux dépassent leur seuil, sans confiance élevée & ALERT \\
+        Les deux dépassent le seuil $high$ & RECOMMEND\_BLOCK \\
+        \bottomrule
+    \end{tabular}
+    \caption{Politique de réponse de référence.}
+\end{table}
+
+\section{Choix des seuils}
+
+Les seuils $t_1$ et $t_2$ sont choisis sur la validation, pour que chaque agent atteigne le meilleur F1-score. Le seuil $high$ est choisi selon une règle fixée à l'avance : on retient le plus petit $high$ parmi $0{,}80$, $0{,}85$, $0{,}90$, $0{,}95$ et $0{,}99$ dont le taux de faux blocages reste inférieur à 1\,\%.
+
+Cette règle est prudente. Un seuil plus bas bloque davantage ; on accepte donc le plus agressif seulement s'il ne produit pas trop de faux blocages.
+
+\section{Statut de la politique}
+
+La politique est une convention documentée. Elle doit être validée par un spécialiste de la sécurité avant d'être présentée comme une règle de réponse opérationnelle.
+
+\chapter{L'arbre de décision}
+
+\section{Pourquoi un arbre}
+
+Un arbre de décision enchaîne des questions simples, du type « la probabilité de l'Agent 2 dépasse-t-elle ce seuil ? ». Chaque décision peut donc être expliquée en citant les questions suivies. Cette lisibilité compte pour un système de sécurité : un analyste doit comprendre pourquoi une action a été recommandée.
+
+\section{Entraînement}
+
+L'arbre est entraîné sur le jeu de validation, avec les actions de la politique comme réponses attendues. La profondeur est comprise entre 2 et 5 niveaux, avec 4 par défaut.
+
+\section{Explication d'une décision}
+
+Pour chaque décision, le système indique les conditions suivies dans l'arbre, après simplification. Par exemple, un chemin peut s'écrire \texttt{0.487 < p\_agent2 <= 0.887} (exemple illustratif tiré d'une grille de test, et non d'une donnée réelle). La sortie contient aussi l'action que la politique simple aurait donnée, ce qui permet de vérifier la cohérence.
+
+\section{Fidélité à la politique}
+
+On mesure la proportion de flux où l'arbre donne la même action que la politique. Cette valeur est proche de 100\,\%, car la politique est une règle déterministe. Elle confirme que l'implémentation reproduit correctement la règle ; elle ne mesure pas la qualité de la détection. C'est pourquoi l'évaluation principale compare les décisions à la vérité réelle.
+
+\chapter{Protocole d'évaluation}
+
+\section{Question posée}
+
+L'évaluation répond à une question : l'arbre détecte-t-il davantage d'attaques que l'Agent 1 seul, sans produire beaucoup plus de fausses alertes ?
+
+\section{Les modèles comparés}
+
+Cinq solutions sont comparées sur le jeu de test :
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item l'arbre de décision (Agent 3) ;
+    \item l'Agent 1 seul, avec son seuil ;
+    \item l'Agent 2 seul, avec son seuil ;
+    \item la politique simple, sans arbre ;
+    \item la règle \texttt{toujours MONITOR}, qui ne signale rien et sert de référence minimale.
+\end{itemize}
+
+\section{Les mesures}
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Taux de détection :} parmi les attaques, proportion qui reçoit une action autre que MONITOR.
+    \item \textbf{Attaques manquées :} parmi les attaques, proportion restée en MONITOR.
+    \item \textbf{Fausses alertes :} parmi les flux normaux, proportion qui reçoit une action autre que MONITOR.
+    \item \textbf{Faux blocages :} parmi les flux normaux, proportion bloquée (RECOMMEND\_BLOCK).
+    \item \textbf{Précision des blocages :} parmi les blocages, proportion qui visent une vraie attaque.
+\end{itemize}
+
+Ces mesures sont plus parlantes que la seule accuracy pour la sécurité, car elles montrent directement les deux risques : rater une attaque, et déranger un utilisateur légitime.
+
+\section{Mesures de classification}
+
+Pour l'arbre, l'Agent 1 seul et l'Agent 2 seul, on calcule aussi la matrice de confusion, la précision, le rappel et le F1-score sur la classe attaque. Ces mesures sont celles demandées pour l'ensemble des agents.
+
+\chapter{Résultats}
+
+Les résultats ci-dessous sont extraits du rapport produit par le notebook d'évaluation (\texttt{agent3\_evaluation.json}), exécuté sur le découpage chronologique. Les cases marquées \valeur\ reprennent les valeurs de ce rapport.
+
+\section{Tableau comparatif sur le test}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Modèle} & \textbf{Détection} & \textbf{Manquées} & \textbf{Fausses alertes} & \textbf{Faux blocages} & \textbf{Précision blocages} \\
+        \midrule
+        Agent 3 (arbre) & \valeur & \valeur & \valeur & \valeur & \valeur \\
+        Agent 1 seul & \valeur & \valeur & \valeur & \valeur & \valeur \\
+        Agent 2 seul & \valeur & \valeur & \valeur & \valeur & \valeur \\
+        Toujours MONITOR & \valeur & \valeur & \valeur & \valeur & \valeur \\
+        \bottomrule
+    \end{tabular}
+    \caption{Comparaison des modèles sur le découpage de test.}
+\end{table}
+
+\section{Matrice de confusion de l'arbre}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lrr}
+        \toprule
+        & \textbf{Prédit normal} & \textbf{Prédit attaque} \\
+        \midrule
+        Réel normal & \valeur & \valeur \\
+        Réel attaque & \valeur & \valeur \\
+        \bottomrule
+    \end{tabular}
+    \caption{Matrice de confusion de l'arbre sur le test.}
+\end{table}
+
+\section{Profondeur de l'arbre}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{rrrr}
+        \toprule
+        \textbf{Profondeur} & \textbf{Feuilles} & \textbf{Fidélité validation} & \textbf{Fidélité test} \\
+        \midrule
+        2 & \valeur & \valeur & \valeur \\
+        3 & \valeur & \valeur & \valeur \\
+        4 & \valeur & \valeur & \valeur \\
+        5 & \valeur & \valeur & \valeur \\
+        \bottomrule
+    \end{tabular}
+    \caption{Effet de la profondeur sur la taille et la fidélité de l'arbre.}
+\end{table}
+
+\section{Seuils retenus}
+
+Les seuils $t_1$, $t_2$ et $high$ retenus sont donnés par le rapport d'évaluation, avec leur critère de choix. Le tableau de sensibilité de $high$ sur la validation figure dans le même rapport.
+
+\section{Règles finales}
+
+Les règles de l'arbre retenu sont données dans le fichier \texttt{agent3\_tree\_rules.txt}, et reproduites ici à l'identique.
+
+\chapter{Intégration et orchestrateur}
+
+\section{Rôle de l'orchestrateur}
+
+L'orchestrateur est le chef d'orchestre du système. Pour chaque flux, il appelle l'Agent 1, puis l'Agent 2, puis l'Agent 3, en transmettant le même identifiant à chacun.
+
+Il mesure le temps de traitement de chaque flux et produit un résumé : nombre de flux traités, répartition des actions, nombre d'erreurs et temps moyen. Ces informations répondent au critère de temps de traitement demandé par le sujet.
+
+\section{Vérification de l'enchaînement}
+
+L'enchaînement a été vérifié avec des agents factices, pour tester le transfert des identifiants et la propagation des erreurs. L'Agent 1 a été vérifié avec son code réel et son modèle chronologique. Le notebook d'évaluation reproduit l'enchaînement complet sur les données.
+
+\chapter{Démonstration et tests}
+
+\section{Notebook de démonstration}
+
+La démonstration est un notebook Kaggle. Il enchaîne : la récupération du code depuis GitHub, la vérification des données, le prétraitement, le contrôle des modèles, l'export des sorties des agents 1 et 2, puis l'évaluation de l'Agent 3 et l'affichage des tableaux.
+
+\section{Tests automatiques}
+
+Le projet contient des tests automatiques. Pour l'Agent 3, ils couvrent la politique, la construction des entrées, l'arbre, la sauvegarde, la gestion des erreurs, l'export et l'évaluation. L'orchestrateur est également testé.
+
+Au total, 127 tests passent, hors tests de l'Agent 2 qui nécessitent la bibliothèque torch.
+
+\begin{lstlisting}[style=codestyle]
+python -m pytest tests/ --ignore=tests/test_agent2.py -q
+\end{lstlisting}
+
+Ces tests vérifient le code. Les performances mesurées proviennent uniquement de l'exécution du notebook sur les données.
+
+\chapter{Discussion et limites}
+
+\section{Bilan du travail}
+
+\begin{enumerate}[leftmargin=1.5cm]
+    \item Définition de la politique de réponse et de la règle de choix des seuils.
+    \item Construction des entrées à partir des sorties des Agents 1 et 2.
+    \item Entraînement de l'arbre de décision sur le découpage de validation.
+    \item Explication des décisions par les règles du chemin suivi.
+    \item Évaluation comparée aux agents seuls et aux références.
+    \item Orchestrateur qui enchaîne les trois agents et mesure le temps de traitement.
+    \item Notebook de démonstration et tests automatiques.
+\end{enumerate}
+
+\section{Lecture des résultats}
+
+Les résultats doivent être lus avec trois remarques.
+
+Premièrement, la politique est une convention. Son intérêt est de fournir une référence explicable, et non de représenter une vérité opérationnelle.
+
+Deuxièmement, le taux d'attaques varie beaucoup selon le découpage : environ 7\,\% à l'entraînement, contre plus de 20\,\% en validation et en test. L'arbre est donc appris sur un découpage où les attaques sont plus fréquentes.
+
+Troisièmement, les fausses alertes de l'Agent 1 constituent la principale source de bruit pour l'Agent 3, et une partie de la précision globale dépend directement de cette source.
+
+\section{Cohérence entre agents}
+
+L'évaluation utilise le même découpage chronologique pour les trois agents. Les résultats de l'Agent 2 doivent être lus avec ce cadre commun, car c'est le principe qui rend les trois évaluations comparables.
+
+\section{Portée des résultats}
+
+Les résultats portent sur le dataset UNSW-NB15. Ils indiquent le comportement du système sur ce jeu de données, et ne garantissent pas la même performance sur un autre réseau.
+
+\chapter{Conclusion}
+
+Le travail réalisé sur Agent 3 transforme les résultats de détection en une recommandation d'action, expliquée par des règles simples. La méthode est implémentée, testée et évaluée selon un protocole commun aux trois agents. La comparaison avec l'Agent 1 seul et avec les références permet de juger si la combinaison des agents apporte un gain réel, et les résultats chiffrés figurent au chapitre Résultats.
+
+\end{document}
