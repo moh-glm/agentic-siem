@@ -140,3 +140,37 @@ Three students — ING4 Computer Science.
 - [ ] Central coordinator integration
 - [ ] Monitoring dashboard integration
 - [ ] Final system demonstration and technical report
+
+## Agent 3 — Response Decision
+
+Agent 3 receives the attack probabilities of Agents 1 and 2 for the same network flow and recommends one of four response actions. It is a recommendation system only: it never blocks real traffic.
+
+### Actions
+
+| Action | Condition |
+|---|---|
+| `MONITOR` | No agent exceeds its threshold |
+| `INVESTIGATE` | Exactly one agent exceeds its threshold (disagreement) |
+| `ALERT` | Both agents exceed their thresholds, without high confidence |
+| `RECOMMEND_BLOCK` | Both agents exceed a high-confidence threshold |
+
+### How it works
+
+- **Inputs**: `p_agent1` (from Agent 1's predicted label and confidence) and `p_agent2` (Agent 2's attack probability), for the same `input_id`.
+- **Thresholds**: `t1` and `t2` are chosen on the validation split to maximize each agent's F1-score. `high` is chosen on validation as the smallest value whose false-block rate stays below 1%.
+- **Decision tree**: learns the policy from validation outputs and is evaluated on the test split. Depth is limited (2 to 5 levels) to keep the rules readable.
+- **Explanation**: each decision includes the simplified rules of the path followed in the tree.
+- **Confidence**: the weakest certainty of the two agents, in [0.5, 1].
+
+### Evaluation
+
+Agent 3 is compared against Agent 1 alone, Agent 2 alone, an always-`MONITOR` baseline, and the policy without the tree. Metrics: detection rate, missed attacks, false alerts, false blocks, and block precision.
+
+### Implementation
+
+- `src/agents/agent3/`: policy, features, decision tree, agent, export, and evaluation.
+- `src/orchestration/coordinator.py`: runs the three agents on each flow and reports processing time.
+- `notebooks/agent3_kaggle.ipynb`: end-to-end pipeline on Kaggle.
+- Documentation: `docs/agent3_policy.md` and `docs/agent3_evaluation.md`.
+- Tests: 82 unit tests for Agent 3 and the coordinator.
+
